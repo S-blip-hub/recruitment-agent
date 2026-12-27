@@ -1,0 +1,118 @@
+[
+ {
+  "id": "backend",
+  "title": "Backend Engineer",
+  "min_years": 2,
+  "must": [
+   {
+    "id": "python",
+    "text": "Has written Python code at work"
+   },
+   {
+    "id": "postgresql",
+    "text": "Has used PostgreSQL at work"
+   },
+   {
+    "id": "docker",
+    "text": "Has used Docker at work"
+   }
+  ],
+  "nice": [
+   {
+    "id": "kubernetes",
+    "text": "Has run services on Kubernetes"
+   },
+   {
+    "id": "aws",
+    "text": "Has used Amazon Web Services"
+   }
+  ]
+ },
+ {
+  "id": "analyst",
+  "title": "Data Analyst",
+  "min_years": 1,
+  "must": [
+   {
+    "id": "sql",
+    "text": "Has written SQL queries at work"
+   },
+   {
+    "id": "powerbi",
+    "text": "Has built Power BI reports or dashboards at work"
+   },
+   {
+    "id": "excel",
+    "text": "Has done analysis in Excel at work"
+   }
+  ],
+  "nice": [
+   {
+    "id": "python",
+    "text": "Has written Python code at work"
+   },
+   {
+    "id": "abtest",
+    "text": "Has run or analysed A/B tests"
+   }
+  ]
+ },
+ {
+  "id": "frontend",
+  "title": "Frontend Engineer",
+  "min_years": 2,
+  "must": [
+   {
+    "id": "typescript",
+    "text": "Has written TypeScript at work"
+   },
+   {
+    "id": "react",
+    "text": "Has built user interfaces in React at work"
+   },
+   {
+    "id": "testing",
+    "text": "Has written automated tests for front-end code"
+   }
+  ],
+  "nice": [
+   {
+    "id": "accessibility",
+    "text": "Has worked on web accessibility"
+   },
+   {
+    "id": "figma",
+    "text": "Has worked from or in Figma"
+   }
+  ]
+ },
+ {
+  "id": "ml",
+  "title": "Machine Learning Engineer",
+  "min_years": 2,
+  "must": [
+   {
+    "id": "sql",
+    "text": "Has written SQL queries at work"
+   },
+   {
+    "id": "pytorch",
+    "text": "Has trained models in PyTorch"
+   },
+   {
+    "id": "deploy",
+    "text": "Has put a machine learning model into production"
+   }
+  ],
+  "nice": [
+   {
+    "id": "llm",
+    "text": "Has built something with large language models"
+   },
+   {
+    "id": "aws",
+    "text": "Has used Amazon Web Services"
+   }
+  ]
+ }
+]
