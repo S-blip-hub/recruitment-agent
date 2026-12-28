@@ -60,12 +60,10 @@ def verify(job: dict, resume: str, answer: dict) -> tuple[dict, list[str]]:
         facts[x["id"]] = {"status": status, "line": line if status != "absent" else ""}
     written, jobs = months_in(resume), []
     for j in answer["jobs"]:
-        a = re.fullmatch(r"(\d{4})-(\d{2})", j["start"].strip())
-        b = re.fullmatch(r"(\d{4})-(\d{2})", j["end"].strip())
-        a, b = a and (int(a[1]), int(a[2])), b and (int(b[1]), int(b[2]))
+        a, b = (next(iter(months_in(j[k])), None) for k in ("start", "end"))      # the model may copy a date as written, such as 02/2026
         open_end = j["end"].strip().lower() in ("present", "current", "now", "ongoing")
         if not a or a not in written or not (open_end or (b and b in written and b >= a)):
             notes.append(f"job {j['start']} to {j['end']}: these dates are not in the resume")
         else:
             jobs.append([list(a), None if open_end else list(b)])
-    return {"requirements": facts, "jobs": jobs, "instructions_found": answer["instructions_found"].strip()}, notes
+    return {"requirements": facts, "jobs": jobs, "dates_unread": len(jobs) < len(answer["jobs"]), "instructions_found": answer["instructions_found"].strip()}, notes

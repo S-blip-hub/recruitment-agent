@@ -1,7 +1,7 @@
 """The rules that turn checked facts into a recommendation. They are the same for everyone and a recruiter can read them.
 
 interview: every must-have is proven and the experience is enough.
-review:    one must-have is not proven, or the experience is short by less than a year.
+review:    one must-have is not proven, or the experience is short by less than a year, or a job date could not be read.
 decline:   anything further away. It is only a suggestion; the recruiter decides.
 """
 from datetime import date
@@ -27,7 +27,7 @@ def decide(job: dict, facts: dict, today: date) -> dict:
     short = max(0, job["min_years"] * 12 - months)
     if not lacking and not short:
         choice = "interview"
-    elif (len(lacking) == 1 and not short) or (not lacking and short < 12):
+    elif (len(lacking) == 1 and not short) or (not lacking and short < 12) or (len(lacking) < 2 and facts.get("dates_unread")):
         choice = "review"
     else:
         choice = "decline"
@@ -35,6 +35,8 @@ def decide(job: dict, facts: dict, today: date) -> dict:
     proof = "Every must-have is proven" if not lacking else "Not proven: " + says(lacking)
     time = f"{months // 12} y {months % 12} m of experience, {job['min_years']} y needed"
     why = [time, proof] if short and not lacking else [proof, time]
+    if short and facts.get("dates_unread"):
+        why.insert(0, "Some job dates could not be read, so please check the experience")
     if extra:
         why.append("Also: " + says(extra))
     if facts["instructions_found"]:

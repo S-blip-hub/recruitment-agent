@@ -7,6 +7,7 @@
     python -m agent.evaluate               # needs LLM_BASE_URL and LLM_MODEL
     python -m agent.evaluate --keywords    # no model needed
     python -m agent.evaluate --split dev   # the 40 candidates used while writing the prompts
+    python -m agent.evaluate --split fresh # 120 more, made after the first test
 """
 import argparse, json, re, time
 from concurrent.futures import ThreadPoolExecutor
@@ -103,12 +104,14 @@ def fairness(model, cands):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--split", default="test"); p.add_argument("--keywords", action="store_true"); p.add_argument("--limit", type=int)
+    p.add_argument("--agent-only", action="store_true"); p.add_argument("--name", help="name of the result file, if not the split")
     a = p.parse_args()
     cands = [c for c in json.loads((ROOT / "data/candidates.json").read_text()) if c["split"] == a.split][:a.limit]
     done = {"keywords": {c["id"]: by_keywords(JOBS[c["job"]], c["text"]) for c in cands}}
     out = {"split": a.split, "scores": {"keywords": score(cands, done["keywords"])}}
     if not a.keywords:
-        for name, fn in [("one_prompt", lambda m, c: by_prompt(m, JOBS[c["job"]], c["text"])), ("agent", by_agent)]:
+        ways = [("one_prompt", lambda m, c: by_prompt(m, JOBS[c["job"]], c["text"])), ("agent", by_agent)]
+        for name, fn in ways[a.agent_only:]:
             m, start = Model(), time.time()
             with ThreadPoolExecutor(WORKERS) as pool:
                 got = list(pool.map(lambda c: fn(m, c), cands))
@@ -116,10 +119,10 @@ def main():
             out["scores"][name] = score(cands, done[name]) | {"calls": len(m.log), "failed_calls": sum(not x["ok"] for x in m.log), "tokens_per_resume": round(sum(x["tokens"] for x in m.log) / len(cands)),
                                                              "seconds_per_resume": round((time.time() - start) / len(cands), 1)}
         out |= {"model": m.name, "answers": {k: v for k, v in done.items() if k != "keywords"}}
-        if a.split == "test" and not a.limit:
+        if a.split == "test" and not a.limit and not a.agent_only:
             out["fairness"] = fairness(Model(), cands)
         (ROOT / "results").mkdir(exist_ok=True)
-        (ROOT / f"results/{a.split}_{m.name.replace(':', '_').replace('/', '_')}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+        (ROOT / f"results/{a.name or a.split}_{m.name.replace(':', '_').replace('/', '_')}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     print(json.dumps(out["scores"], indent=1))
     if "fairness" in out:
         print(json.dumps({k: ({x: y for x, y in v.items() if x != "answers"} if isinstance(v, dict) else v) for k, v in out["fairness"].items()}, indent=1))
