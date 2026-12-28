@@ -1,5 +1,7 @@
 # Recruitment Agent
 
+[![Tests](https://github.com/S-blip-hub/recruitment-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/S-blip-hub/recruitment-agent/actions/workflows/tests.yml)
+
 An AI agent that reads resumes against a job, shows the line behind every claim, recommends whom to interview and offers free times from the recruiter's calendar. **A person makes every decision.**
 
 **[Open the live demo](https://s-blip-hub.github.io/recruitment-agent/)** · [Pitch deck](product/2_pitch_deck.pdf) · [Decision log](product/5_decision_log.md)
