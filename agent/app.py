@@ -14,6 +14,7 @@ from langgraph.types import Command
 from pydantic import BaseModel, Field
 
 from . import schedule as S
+from .decide import ORDER
 from .graph import JOBS, ROOT, build
 from .llm import Model
 
@@ -80,7 +81,7 @@ def create_app(model=None, folder: Path = ROOT / "runs", today=date.today) -> Fa
 
     @app.get("/api/jobs/{job}/candidates")
     def listing(job: str):
-        return sorted((view(r) for r in db.execute("SELECT * FROM candidates WHERE job=?", (job,)).fetchall()), key=lambda c: -(c["advice"] or {}).get("score", 0))
+        return sorted((view(r) for r in db.execute("SELECT * FROM candidates WHERE job=?", (job,)).fetchall()), key=lambda c: (ORDER[c["advice"]["choice"]], -c["advice"]["score"]))
 
     @app.post("/api/candidates/{cid}/decision")
     def choose(cid: str, d: Decision):
@@ -90,7 +91,7 @@ def create_app(model=None, folder: Path = ROOT / "runs", today=date.today) -> Fa
             if not state.next:
                 raise HTTPException(409, "This candidate already has a decision")
             advice = state.values["advice"]["choice"]
-            if d.choice != advice and not d.reason.strip():
+            if advice != "review" and d.choice != advice and not d.reason.strip():
                 raise HTTPException(422, f"The recommendation was '{advice}'. Please say why you decided differently")
             graph.invoke(Command(resume=d.model_dump()), cfg(cid))
             out = view(row(cid))
