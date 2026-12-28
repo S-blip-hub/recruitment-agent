@@ -83,6 +83,17 @@ def test_proof_must_be_in_the_resume():
     assert all(f["status"] == "unclear" for f in facts["requirements"].values()) and len(notes) == 6
 
 
+def test_dates_may_be_copied_as_written_and_an_unread_date_goes_to_a_person():
+    job, resume = JOBS["analyst"], "Analyst (02/2025 - Present)\nBuilt Power BI reports, SQL queries and Excel models"
+    line = {"line": "Built Power BI reports, SQL queries and Excel models", "status": "done"}
+    answer = lambda start: {"requirements": {x["id"]: line for x in job["must"] + job["nice"]}, "jobs": [{"start": start, "end": "present"}], "instructions_found": ""}
+    facts, notes = verify(job, resume, answer("02/2025"))
+    assert facts["jobs"] == [[[2025, 2], None]] and not notes and decide(job, facts, date(2026, 12, 27))["choice"] == "interview"
+    facts, notes = verify(job, resume, answer("03/2025"))
+    d = decide(job, facts, date(2026, 12, 27))
+    assert notes and d["choice"] == "review" and "could not be read" in d["why"][0]
+
+
 def test_agent_asks_again_when_proof_fails_and_stops_after_two_tries():
     c = next(c for c in CANDS if c["truth"]["decision"] == "interview")
     m = Reader(wrong=1); _, _, s = run(c, m)
