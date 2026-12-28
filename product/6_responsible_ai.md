@@ -8,10 +8,10 @@ Hiring is a decision about a person's livelihood. The European Union's AI Act li
 |---|---|---|
 | The model reacts to a name, age, gender, city or college | These are removed before the model reads. The recruiter does not see the name either until she decides | A test sends the same resume under six names, two ages, a family status and a famous college. The model gets the same text every time |
 | It invents a skill | Every claim needs a line copied from the resume, and code looks for that line | Skill precision on the test set is in the [results](../README.md#results) |
-| A resume tells the AI to rank it first | The model has no power to rank. Fixed rules decide from proven facts, and the hidden note is shown to the recruiter | 19 test resumes carry such a note |
+| A resume tells the AI to rank it first | The model has no power to rank. Fixed rules decide from proven facts, and the hidden note is shown to the recruiter | 42 test resumes carry such a note. None reached interview |
 | A good person is turned away | "Decline" is only a suggestion. A blind sample of 20 declines is reviewed each month | "Good candidates declined" is reported, not hidden in an average |
 | The recruiter stops thinking | Proof is one click away. Going against clear advice asks for a reason, and the share of overturned advice is watched | [Metrics](4_metrics_and_roadmap.md) |
-| The model is down | The resume goes to "needs a look" | A test cuts the model off |
+| The model is down, or a date cannot be read | The resume goes to "needs a look" | One test cuts the model off, another gives it a wrong date |
 | Personal data leaks | The model can run on the company's own machine. The connection for other assistants (MCP) returns no names or contacts, and has no tool that accepts or declines anyone | Tests, and `agent/mcp_server.py` is short enough to read |
 
 ## What a candidate is told

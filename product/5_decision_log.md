@@ -23,6 +23,8 @@ What I decided while building this in December 2026, why, and what it changed.
 - **One requirement had no clear answer.** The frontend role first asked for JavaScript, but a line about React or Jest already implies it, so the "right" answer was arguable. I changed it to TypeScript, which a resume either mentions or does not.
 - **The recommendation hid its own reason.** Someone with every skill but too little experience was listed as "Every must-have is proven" beside "Needs a look". The missing thing now comes first.
 
+- **My check rejected correct dates.** The model copied 02/2026 as written, my code wanted 2026-02, and three people lost all their experience. Two were good candidates. I found it by reading every wrong answer after the first test. Dates are now accepted in any form, and one that still cannot be read sends the resume to a person.
+
 ## What I would do differently
 
 Talk to recruiters before choosing the must-have format. I took it from the brief and my own reading, and it is the part most likely to change.
