@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recruitment Agent</title>
+<meta name="description" content="Reads resumes against a job, shows the line behind every claim, and waits for a person to decide.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./">Recruitment Agent</a>
+  <label class="role">Role <select id="job"></select></label>
+  <a href="https://github.com/S-blip-hub/recruitment-agent">Code and results</a>
+</header>
+<p id="demo" hidden>Demo with invented candidates and answers recorded from <span id="model">an open-source model</span>. Decisions stay in this tab and nothing is sent.</p>
+<main>
+  <section id="queue" aria-label="Candidates">
+    <p id="need"></p>
+    <div id="counts" role="group" aria-label="Filter by recommendation"></div>
+    <ul id="list"></ul>
+    <form id="add" hidden>
+      <h2>Add a resume</h2>
+      <label>Name <input name="name" required minlength="2" maxlength="80" autocomplete="off"></label>
+      <label>Email <input name="email" type="email" required autocomplete="off"></label>
+      <label>Resume, PDF or text <input name="resume" type="file" accept=".pdf,.txt" required></label>
+      <button>Read this resume</button><p class="error" role="alert"></p>
+    </form>
+  </section>
+  <section id="detail" aria-live="polite" tabindex="-1"></section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
