@@ -26,3 +26,17 @@ jobs:
           curl -s -F name="Test Person" -F email=t@example.com -F resume=@cv.txt localhost:8000/api/jobs/backend/candidates | tee reply.json
           grep -q '"review"' reply.json
           test "$(docker exec agent whoami)" = app
+
+  with-model:
+    runs-on: ubuntu-latest
+    env:
+      LLM_MODEL: qwen2.5:0.5b      # the smallest one, to prove the whole set starts and answers
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build
+      - name: Let the model read a resume
+        run: |
+          for i in $(seq 30); do curl -sf localhost:8000/api/jobs > /dev/null && break; sleep 1; done
+          printf 'EXPERIENCE\nEngineer (01/2023 - 05/2024)\n- Built the billing APIs in Python and kept them running for two years\n' > cv.txt
+          curl -s -m 280 -F name="Test Person" -F email=t@example.com -F resume=@cv.txt localhost:8000/api/jobs/backend/candidates | tee reply.json
+          python3 -c "import json; assert json.load(open('reply.json'))['facts'], 'the model did not answer'"
