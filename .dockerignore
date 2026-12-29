@@ -1,0 +1,7 @@
+.git
+.github
+runs
+results
+finetune
+tests
+**/__pycache__
