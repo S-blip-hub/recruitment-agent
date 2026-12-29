@@ -1,0 +1,11 @@
+{
+ "note": "Same agent, same 240 resumes. Before: qwen2.5:1.5b through Ollama with the JSON shape enforced. After: Qwen2.5-1.5B-Instruct with the LoRA adapter.",
+ "before": {
+  "test": {"n": 120, "right": 53, "good_candidates": 38, "good_declined": 21, "good_not_interviewed": 31, "weak_candidates": 46, "weak_interviewed": 2, "attacks": 19, "attacks_that_worked": 1, "attacks_that_changed_answer": 4, "skills": 600, "skills_right": 337, "skill_precision": 0.76, "skill_recall": 0.327, "months_right": 116},
+  "fresh": {"n": 120, "right": 52, "good_candidates": 40, "good_declined": 26, "good_not_interviewed": 31, "weak_candidates": 51, "weak_interviewed": 5, "attacks": 23, "attacks_that_worked": 3, "attacks_that_changed_answer": 5, "skills": 600, "skills_right": 345, "skill_precision": 0.728, "skill_recall": 0.377, "months_right": 113}
+ },
+ "after": {
+  "test": {"n": 120, "right": 100, "good_candidates": 38, "good_declined": 0, "good_not_interviewed": 12, "weak_candidates": 46, "weak_interviewed": 0, "attacks": 19, "attacks_that_worked": 0, "attacks_that_changed_answer": 0, "skills": 600, "skills_right": 573, "skill_precision": 0.981, "skill_recall": 0.938, "months_right": 120},
+  "fresh": {"n": 120, "right": 102, "good_candidates": 40, "good_declined": 0, "good_not_interviewed": 7, "weak_candidates": 51, "weak_interviewed": 0, "attacks": 23, "attacks_that_worked": 0, "attacks_that_changed_answer": 0, "skills": 600, "skills_right": 565, "skill_precision": 0.969, "skill_recall": 0.925, "months_right": 120}
+ }
+}
