@@ -1,0 +1,28 @@
+name: Docker
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t recruitment-agent .
+      - run: docker compose config --quiet
+      - name: Start the container and use it
+        run: |
+          docker run -d --name agent -p 8000:8000 -e LLM_BASE_URL=http://127.0.0.1:9/v1 -e LLM_MODEL=none recruitment-agent
+          for i in $(seq 30); do curl -sf localhost:8000/api/jobs > jobs.json && break; sleep 1; done
+          python3 -c "import json; assert len(json.load(open('jobs.json'))) == 4"
+          curl -sf localhost:8000/ | grep -qi "<html"
+          # No model is running here, so the agent must hand the resume to a person instead of deciding.
+          printf 'EXPERIENCE\nEngineer (01/2023 - 05/2024)\n- Built the billing APIs in Python and kept them running for two years\n' > cv.txt
+          curl -s -F name="Test Person" -F email=t@example.com -F resume=@cv.txt localhost:8000/api/jobs/backend/candidates | tee reply.json
+          grep -q '"review"' reply.json
+          test "$(docker exec agent whoami)" = app
