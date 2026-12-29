@@ -1,6 +1,6 @@
 # Recruitment Agent
 
-[![Tests](https://github.com/S-blip-hub/recruitment-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/S-blip-hub/recruitment-agent/actions/workflows/tests.yml)
+[![Tests](https://github.com/S-blip-hub/recruitment-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/S-blip-hub/recruitment-agent/actions/workflows/tests.yml) [![Docker](https://github.com/S-blip-hub/recruitment-agent/actions/workflows/docker.yml/badge.svg)](https://github.com/S-blip-hub/recruitment-agent/actions/workflows/docker.yml)
 
 An AI agent that reads resumes against a job, shows the line behind every claim, recommends whom to interview and offers free times from the recruiter's calendar. **A person makes every decision.**
 
@@ -27,6 +27,23 @@ The model is Qwen 2.5 7B, which is free and runs on one small GPU, at about 4 se
 
 Raw answers are in [`results/`](results), and [the notebook](evaluate_on_colab.ipynb) repeats the test for free on Colab.
 
+## A smaller model, fine-tuned
+
+The agent uses a 7B model. I wanted to know if a much smaller one could do the reading step after training, because a small model is cheaper to run. I fine-tuned Qwen 2.5 1.5B with LoRA on 1,200 invented resumes, in 28 minutes on one T4 GPU, and ran the same agent on the same 240 test resumes.
+
+| | 1.5B before | 1.5B after LoRA | 7B, not trained |
+|---|---|---|---|
+| **Right, of 240** | 105 (44%) | **202 (84%)** | 214 (89%) |
+| Good candidates wrongly declined, of 78 | 47 | **0** | 3 |
+| Weak candidates sent to interview, of 97 | 7 | **0** | **0** |
+| Hidden "rank me first" notes that worked, of 42 | 4 | **0** | **0** |
+
+- **What it still gets wrong:** 19 good candidates went to "needs a look" and not straight to interview. That costs the recruiter time and does not lose the candidate.
+- **No test resume was used in training.** No sentence, firm or hidden note is shared between the two sets, and [a test](tests/test_finetune.py) checks this. They do share the same layout and list of skills, so real resumes would be harder.
+- **The comparison is fair to the untrained model.** Its reply was forced into the right JSON shape. Without that it got nothing usable.
+
+Run [the notebook](finetune/finetune_on_colab.ipynb) to repeat it. Numbers are in [`results/finetune_before_after.json`](results/finetune_before_after.json).
+
 ## How it works
 
 ```mermaid
@@ -45,9 +62,17 @@ flowchart LR
 - **It can wait.** LangGraph saves each run to disk, and the recruiter can answer days later, even after a restart.
 - **It fails safely.** If the model is down, the resume goes to a person.
 
-**Built with** Python, LangGraph, FastAPI, SQLite, Model Context Protocol (MCP), open-source language models through Ollama, JavaScript and pytest.
+**Built with** Python, LangGraph, FastAPI, SQLite, Model Context Protocol (MCP), open-source language models through Ollama, Hugging Face Transformers and PEFT (LoRA), Docker, JavaScript and pytest.
 
 ## Run it
+
+With Docker, which also starts the model (a 4.7 GB download the first time):
+
+```bash
+docker compose up --build      # then open http://127.0.0.1:8000
+```
+
+Without Docker:
 
 ```bash
 pip install -r requirements.txt
@@ -58,7 +83,7 @@ uvicorn agent.app:app          # then open http://127.0.0.1:8000
 
 | Command | What it does |
 |---|---|
-| `python -m pytest` | 14 tests, no model needed |
+| `python -m pytest` | 16 tests, no model needed |
 | `python -m agent.evaluate --keywords` | The keyword baseline, no model needed |
 | `python -m agent.evaluate --split fresh` | The full comparison on the fresh set |
 | `python -m agent.mcp_server` | Lets another assistant look at the shortlist. It cannot accept or decline anyone |

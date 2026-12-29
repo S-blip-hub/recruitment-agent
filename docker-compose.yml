@@ -6,7 +6,7 @@ services:
     ports: ["127.0.0.1:8000:8000"]
     environment:
       LLM_BASE_URL: http://ollama:11434/v1
-      LLM_MODEL: qwen2.5:7b
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5:7b}
     volumes: [runs:/app/runs]
     depends_on:
       model: {condition: service_completed_successfully}
@@ -20,7 +20,7 @@ services:
   model:
     image: ollama/ollama
     environment: {OLLAMA_HOST: "ollama:11434"}
-    entrypoint: ["ollama", "pull", "qwen2.5:7b"]
+    entrypoint: ["ollama", "pull", "${LLM_MODEL:-qwen2.5:7b}"]
     depends_on:
       ollama: {condition: service_healthy}
 volumes: {runs: {}, models: {}}
