@@ -1,6 +1,6 @@
 # Decision log
 
-What I decided while building this in December 2026, why, and what it changed.
+What I decided while building this, why, and what it changed. The brief is the Semester 2 project of the IIT Patna i-Hub programme, given in January 2026.
 
 | # | Decision | Why | What it changed |
 |---|---|---|---|
