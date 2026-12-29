@@ -1,0 +1,26 @@
+# docker compose up --build     then open http://127.0.0.1:8000
+# The first start downloads the 4.7 GB model once.
+services:
+  agent:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      LLM_BASE_URL: http://ollama:11434/v1
+      LLM_MODEL: qwen2.5:7b
+    volumes: [runs:/app/runs]
+    depends_on:
+      model: {condition: service_completed_successfully}
+  ollama:
+    image: ollama/ollama
+    volumes: [models:/root/.ollama]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      retries: 20
+  model:
+    image: ollama/ollama
+    environment: {OLLAMA_HOST: "ollama:11434"}
+    entrypoint: ["ollama", "pull", "qwen2.5:7b"]
+    depends_on:
+      ollama: {condition: service_healthy}
+volumes: {runs: {}, models: {}}
